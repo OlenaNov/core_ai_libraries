@@ -56,3 +56,42 @@ def remove_repeated_lines(
         for page in pages
     ]
 
+
+def parse_document_header(text: str) -> tuple[str, str | None, str | None, str]:
+    """Extract title, version, ISO date, and body from a three lines"""
+    lines = text.splitlines()
+    if len(lines) < 3:
+        raise ValueError("document header must contain at least three lines")
+
+    title = lines[0].lstrip("# ").strip()
+    metadata_line = lines[1].strip()
+    body = normalize_text(" ".join(lines[2:]))
+
+    if not title:
+        raise ValueError("document title cannot be empty")
+
+    date_match = DATE_PATTERN.search(metadata_line)
+    version_match = VERSION_PATTERN.search(metadata_line)
+
+    parsed_date: str | None = None
+    if date_match:
+        day, month, year = map(int, date_match.groups())
+        try:
+            parsed_date = date(year, month, day).isoformat()
+        except ValueError as error:
+            raise ValueError("document date is not a valid calendar date") from error
+
+    version = version_match.group(1) if version_match else None
+    return title, version, parsed_date, body
+
+
+def find_missing_metadata(
+        metadata: dict[str, str | None],
+        required_fields: Sequence[str],
+) -> list[str]:
+    """Return required metadata fields that are missing or blank."""
+    return [
+        field_name
+        for field_name in required_fields
+        if not metadata.get(field_name)
+    ]
