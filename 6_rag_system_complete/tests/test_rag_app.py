@@ -8,10 +8,10 @@ from pathlib import Path
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT_ROOT / "src"))
 
-from src.rag_app.chunking import create_chunks
-from src.rag_app.embeddings import EmbeddingCache, EmbeddingService, HashEmbeddingProvider, cosine_similarity
-from src.rag_app.indexing import build_document, create_document_id, create_content_hash
-from src.rag_app.text_processing import (
+from rag_app.chunking import create_chunks
+from rag_app.embeddings import EmbeddingCache, EmbeddingService, HashEmbeddingProvider, cosine_similarity
+from rag_app.indexing import build_document, create_document_id, create_content_hash
+from rag_app.text_processing import (
     find_missing_metadata,
     normalize_text,
     parse_document_header,
@@ -53,7 +53,7 @@ class IndexingTests(unittest.TestCase):
 
     def test_document_id_is_deterministic(self) -> None:
         self.assertEqual(
-            create_document_id("FAQ/Pagamenti.txt")
+            create_document_id("FAQ/Pagamenti.txt"),
             create_document_id("faq/pagamenti.txt"),
         )
 

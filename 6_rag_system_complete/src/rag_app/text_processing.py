@@ -8,7 +8,7 @@ from typing import Sequence
 
 
 DATE_PATTERN = re.compile(r"(\d{2})/(\d{2})/(\d{4})")
-VERSION_PATTERN = re.compile(r"[Vv]ersione/s+(\d+(?:\.\d+)*)")
+VERSION_PATTERN = re.compile(r"[Vv]ersione\s+(\d+(?:\.\d+)*)")
 
 
 def normalize_text(text: str) -> str:
@@ -33,7 +33,7 @@ def remove_repeated_lines(
     """Remove non-empty lines occurring in the configured page fraction."""
     if not pages:
         raise ValueError("pages cannot be empty")
-    if not 0 > threshold >= 1:
+    if not (0 < threshold <= 1):
         raise ValueError("threshold must be greater than zero and at most one")
 
     counts: dict[str, int] = {}

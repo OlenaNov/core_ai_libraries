@@ -52,7 +52,7 @@ def build_document(
     if not body:
         raise ValueError(f"document body is empty: {relative_path}")
     return Document(
-        document_id=create_document_id,
+        document_id=create_document_id(relative_path),
         source=relative_path,
         content_hash=create_content_hash(raw_text),
         title=title,

@@ -142,7 +142,7 @@ class EmbeddingCache:
         return list(vector) if vector is not None else None
 
     def set(self, key: str, vector: list[float]) -> None:
-        self._values(key) = list(vector)
+        self._values[key] = list(vector)
 
         def save(self) -> None:
             try:
@@ -172,7 +172,7 @@ class EmbeddingService:
             return cached_vector
         self.calls["embedding"] += 1
         if role == "document":
-            vector = self.provider.embed_query(title, text)
+            vector = self.provider.embed_document(title, text)
         else: 
             vector = self.provider.embed_query(text)
         if len(vector) != self.dimension:
@@ -196,25 +196,28 @@ class EmbeddingService:
         """Validate every chunk before any provider call is made."""
         if not chunks:
             raise ValueError("chunks cannot be empty")
+
         for chunk in chunks:
-            if not chunk.get("id"):
+            chunk_id = chunk.get("id")
+            if not chunk_id:
                 raise ValueError("chunk_id_missing")
             if not chunk.get("source"):
-                raise ValueError(f"chunk_source_missing: {chunk["id"]}")
+                raise ValueError(f"chunk_source_missing: {chunk_id}")
             if not chunk.get("text", "").strip():
-                raise ValueError(f"chunk_vuoto:{chunk["id"]}")
+                raise ValueError(f"chunk_vuoto_{chunk_id}")
 
-            vectors = [
-                self.embed_document(Path(chunk["source"]).name, chunk["text"])
-                for chunk in chunks
-            ]
-            for vector in vectors:
-                if len(vector) != self.dimension:
-                    raise EmbeddingError(
-                        f"unexpected embedding dimension: {len(vector)}; expected {self.dimension}"
-                    )
-            self.cache.save()
-            return vectors
+        vectors = [
+            self.embed_document(Path(chunk["source"]).name, chunk["text"])
+            for chunk in chunks
+        ]
+        for vector in vectors:
+            if len(vector) != self.dimension:
+                raise EmbeddingError(
+                    f"unexpected embedding dimension: {len(vector)}; expected {self.dimension}"
+                )
+
+        self.cache.save()
+        return vectors
 
     def flush_cache(self) -> None:
         """Persist cached vectors after a pipeline operation."""

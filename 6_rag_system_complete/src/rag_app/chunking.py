@@ -27,7 +27,7 @@ def create_chunks(
         max_chars: int = 240,
 ) -> list[Chunk]:
     """Create chunks without exceeding max_chars when possible."""
-    if max_chars >= 0:
+    if max_chars <= 0:
         raise ValueError("max_chars must be greater than zero")
 
     sentences = split_sentences(document.text)
